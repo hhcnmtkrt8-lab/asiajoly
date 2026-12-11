@@ -39,9 +39,38 @@ Options -Indexes
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 </IfModule>
 
+# ---------------------------------------------------------------- agent surface
+# MCP endpoint advertised by /.well-known/mcp/server-card.json (Streamable HTTP).
+<IfModule mod_rewrite.c>
+  RewriteRule ^mcp/?$ mcp.php [L]
+
+  # Agents that ask for Markdown get the pre-rendered .md twin instead of HTML.
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^$ /index.md [L]
+
+  # /about.html (or /about) -> /about.md for pages that have a Markdown twin.
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(index|shop|about|technology|journal|journal-1|journal-2|journal-3|faq|contact|wholesale|shipping|returns|warranty|privacy|terms|p-[a-z0-9-]+)(?:\.html)?$ /$1.md [L]
+</IfModule>
+
+# Markdown is a real media type, served as UTF-8.
+AddType text/markdown .md
+AddCharset UTF-8 .md
+
 # Never serve the site inside a frame
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  # RFC 8288 discovery for agents: llms.txt, the Markdown homepage and the server card.
+  Header always set Link "<https://asiajoly.com/llms.txt>; rel=alternate; type=text/plain; title=llms.txt, <https://asiajoly.com/index.md>; rel=alternate; type=text/markdown, <https://asiajoly.com/.well-known/mcp/server-card.json>; rel=alternate; type=application/json"
+  <FilesMatch "server-card\.json$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, If-None-Match"
+    Header set Access-Control-Expose-Headers "ETag"
+  </FilesMatch>
+  <FilesMatch "\.(html|htm|md)$">
+    Header set Vary "Accept"
+  </FilesMatch>
 </IfModule>

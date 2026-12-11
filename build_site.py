@@ -11,12 +11,25 @@ import hashlib
 import html
 import json
 import pathlib
+import subprocess
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUILD, DATA, ASSETS = HERE / ".build", HERE / "data", HERE / "assets"
 
 DOMAIN = "https://asiajoly.com"
 BRAND = "Asiajoly"
+
+# External profiles an agent can use to verify the entity (sameAs in JSON-LD).
+# Replace the social handles with the live profiles once the brand claims them.
+SAME_AS = [
+    "https://github.com/hhcnmtkrt8-lab/asiajoly",
+    "https://hhcnmtkrt8-lab.github.io/asiajoly/",
+    "https://www.instagram.com/asiajoly/",
+    "https://www.pinterest.com/asiajoly/",
+]
+FEATURED_IDS = ["spring-01", "feast-01", "spring-02", "play-snuffle"]
+NO_MARKDOWN = {"404.html", "cart.html", "checkout.html", "success.html"}
 
 
 # ----------------------------------------------------------------- data
@@ -61,7 +74,8 @@ CURRENT = "index.html"
 # Content hash of the static assets: appended to every asset URL so a new deploy
 # always busts the CDN / browser cache (Hostinger's CDN caches CSS for 7 days).
 _asset_files = [HERE / "assets" / "styles.css", HERE / "assets" / "app.js",
-                HERE / "assets" / "copy.js", HERE / "assets" / "products.js"]
+                HERE / "assets" / "agent.js", HERE / "assets" / "copy.js",
+                HERE / "assets" / "products.js"]
 _asset_files += sorted((HERE / "assets" / "products").glob("*.svg"))
 _h = hashlib.md5()
 for _f in _asset_files:
@@ -99,28 +113,91 @@ def jsonld(obj):
             json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "</script>")
 
 
+def product_schema(p):
+    """A Product node with its Offer, shared by product pages and the homepage graph."""
+    url = f"{DOMAIN}/p-{p['id']}.html"
+    return {
+        "@type": "Product", "@id": url + "#product",
+        "name": p["name"], "url": url, "description": p["desc"],
+        "image": DOMAIN + "/" + PHOTOS[p["id"]],
+        "sku": p["id"], "category": p["category"],
+        "brand": {"@type": "Brand", "name": BRAND},
+        "offers": {
+            "@type": "Offer", "price": f"{p['price']:.2f}", "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock", "url": url,
+            "seller": {"@id": DOMAIN + "/#organization"},
+        },
+    }
+
+
 def org_jsonld():
-    return jsonld({
-        "@context": "https://schema.org", "@type": "Organization",
-        "name": BRAND, "url": DOMAIN + "/",
-        "logo": DOMAIN + "/assets/favicon.svg",
-        "description": SITE["footer"]["tagline"],
-        "sameAs": [],
-    })
+    """Homepage graph: Organization, WebSite and a priced ItemList of products."""
+    org = {
+        "@type": "Organization",
+        "@id": DOMAIN + "/#organization",
+        "name": BRAND, "alternateName": "ASIAJOLY", "url": DOMAIN + "/",
+        "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/favicon.svg",
+                 "width": 512, "height": 512},
+        "image": DOMAIN + "/assets/og/home.png",
+        "description": ("Asiajoly designs calm, clean fountains, feeders, bowls and toys "
+                        "for cats and dogs, made to earn a place in a small home."),
+        "slogan": "Calm, clean objects for cats and dogs",
+        "email": "hello@asiajoly.com",
+        "contactPoint": [
+            {"@type": "ContactPoint", "contactType": "customer support",
+             "email": "hello@asiajoly.com", "availableLanguage": ["English", "Chinese"]},
+            {"@type": "ContactPoint", "contactType": "sales",
+             "email": "trade@asiajoly.com", "availableLanguage": ["English", "Chinese"]},
+            {"@type": "ContactPoint", "contactType": "returns",
+             "email": "returns@asiajoly.com", "availableLanguage": ["English", "Chinese"]},
+        ],
+        "address": {"@type": "PostalAddress", "addressCountry": "US"},
+        "areaServed": ["US", "CA", "GB", "EU"],
+        "currenciesAccepted": "USD", "paymentAccepted": "Credit Card, Apple Pay",
+        "sameAs": SAME_AS,
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog", "name": "Asiajoly catalogue",
+            "itemListElement": [
+                {"@type": "Offer", "price": f"{p['price']:.2f}", "priceCurrency": "USD",
+                 "availability": "https://schema.org/InStock",
+                 "url": f"{DOMAIN}/p-{p['id']}.html",
+                 "itemOffered": {"@type": "Product", "name": p["name"],
+                                 "url": f"{DOMAIN}/p-{p['id']}.html"}}
+                for p in PRODUCTS
+            ],
+        },
+    }
+    website = {
+        "@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/",
+        "name": BRAND, "alternateName": "ASIAJOLY",
+        "description": "Calm, clean objects for cats and dogs.",
+        "inLanguage": ["en", "zh-Hans"],
+        "publisher": {"@id": DOMAIN + "/#organization"},
+    }
+    featured = [BY_ID[pid] for pid in FEATURED_IDS]
+    item_list = {
+        "@type": "ItemList", "@id": DOMAIN + "/#featured-products",
+        "name": "Most loved", "numberOfItems": len(featured),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "item": product_schema(p)}
+            for i, p in enumerate(featured)
+        ],
+    }
+    return jsonld({"@context": "https://schema.org", "@graph": [org, website, item_list]})
 
 
 def product_jsonld(p):
+    return jsonld({"@context": "https://schema.org", **product_schema(p)})
+
+
+def faq_jsonld():
     return jsonld({
-        "@context": "https://schema.org", "@type": "Product",
-        "name": p["name"], "description": p["desc"],
-        "image": DOMAIN + "/" + PHOTOS[p["id"]],
-        "brand": {"@type": "Brand", "name": BRAND},
-        "sku": p["id"], "category": p["category"],
-        "offers": {
-            "@type": "Offer", "price": p["price"], "priceCurrency": "USD",
-            "availability": "https://schema.org/InStock",
-            "url": f"{DOMAIN}/p-{p['id']}.html",
-        },
+        "@context": "https://schema.org", "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": item["q"],
+             "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+            for item in SITE["faq"]["items"]
+        ],
     })
 
 
@@ -143,6 +220,11 @@ def head(title, desc, canonical, extra=""):
     url = zh_url if IS_ZH else en_url
     og = f"{DOMAIN}/assets/og/{slug_of(canonical)}.png"
     html_lang = "zh-CN" if IS_ZH else "en"
+    agent_links = f'\n<link rel="llms" href="{DOMAIN}/llms.txt">'
+    if not IS_ZH and canonical not in NO_MARKDOWN:
+        md = "index.md" if canonical == "index.html" else canonical[:-5] + ".md"
+        agent_links = (f'\n<link rel="alternate" type="text/markdown" '
+                       f'href="{DOMAIN}/{md}" title="Markdown">' + agent_links)
     return f"""<!doctype html>
 <html lang="{html_lang}" class="js">
 <head>
@@ -170,7 +252,7 @@ def head(title, desc, canonical, extra=""):
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314201f'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='13' fill='%23fdfbf7' text-anchor='middle' letter-spacing='1'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v={BUILD_ID}">{extra}
+<link rel="stylesheet" href="assets/styles.css?v={BUILD_ID}">{extra}{agent_links}
 </head>
 <body>"""
 
@@ -248,6 +330,8 @@ def footer():
     <div class="footer__bottom">
       <span data-i18n="footer.legal">{esc(SITE['footer']['legal'])}</span>
       <span class="grow"></span>
+      <a class="cookie-link" href="privacy.html">Privacy</a>
+      <a class="cookie-link" href="terms.html">Terms</a>
       <button class="cookie-link" data-cookie-settings>Cookie settings</button>
       <div class="pay"><span>VISA</span><span>MC</span><span>AMEX</span><span>APPLE PAY</span></div>
       <span>{esc(SITE['footer']['disclaimer'])}</span>
@@ -267,6 +351,7 @@ def footer():
 <script src="assets/copy.js?v={BUILD_ID}"></script>
 <script src="assets/products.js?v={BUILD_ID}"></script>
 <script src="assets/app.js?v={BUILD_ID}"></script>
+<script src="assets/agent.js?v={BUILD_ID}"></script>
 </body>
 </html>"""
 
@@ -416,6 +501,7 @@ def build_home():
   <div class="wrap">
     {section_head('home.featured.eyebrow', 'home.featured.title', 'home.featured.sub', 'shop.html', SITE['common']['shopAll'])}
     <div class="grid grid--4" data-grid="featured" data-pids="{feat_ids}">{cards}</div>
+    <p class="small" style="margin-top:22px"><a class="link-u" href="shop.html">Compare all 13 products and prices →</a></p>
   </div>
 </section>
 
@@ -666,7 +752,8 @@ def build_faq():
   <div class="acc">{items}</div>
   <p style="margin-top:26px" class="small">Still stuck? <a class="link-u" href="contact.html">Write to us</a></p>
 </div></section>"""
-    return page(f"{f['title']} — {BRAND}" if IS_ZH else f"FAQ — {BRAND}", f["sub"], "faq.html", body, "faq")
+    return page_ld(f"{f['title']} — {BRAND}" if IS_ZH else f"FAQ — {BRAND}",
+                   f["sub"], "faq.html", body, "faq", faq_jsonld())
 
 
 def build_contact():
@@ -930,11 +1017,16 @@ def main():
     lines.append("</urlset>")
     (out / "sitemap.xml").write_text("\n".join(lines), encoding="utf-8")
     (out / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: " + DOMAIN + "/sitemap.xml\n", encoding="utf-8")
+        "User-agent: *\nContent-Signal: search=yes, ai-train=no\nAllow: /\n\nSitemap: "
+        + DOMAIN + "/sitemap.xml\n", encoding="utf-8")
 
     total = len(en_pages) + len(zh_pages)
     print(f"wrote {len(en_pages)} EN pages + {len(zh_pages)} ZH pages = {total}")
     print(f"wrote sitemap.xml ({len(urls) * 2} urls, hreflang) and robots.txt")
+
+    # Markdown twins are rendered from the HTML that was just written, so they
+    # never drift from the browser view.
+    subprocess.run([sys.executable, str(HERE / "tools" / "build_markdown.py")], check=False)
     for old in ("product.html", "products.html"):
         if (out / old).exists():
             (out / old).unlink()

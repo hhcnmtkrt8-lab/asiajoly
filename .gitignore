@@ -6,3 +6,6 @@ _print*.html
 _probe.html
 
 _seed*.html
+
+__pycache__/
+*.pyc

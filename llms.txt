@@ -1,0 +1,65 @@
+# Asiajoly
+
+> Asiajoly makes calm, clean fountains, feeders, bowls and toys for cats and dogs —
+> objects designed like good kitchen tools, not pet gadgets. Four product lines
+> (Spring, Feast, Still, Play) plus care parts, sold direct in US dollars, with
+> bilingual English and Chinese pages. This is a preview build: specifications are
+> design targets and some compliance work is still in progress.
+
+## What we sell
+
+- [Spring fountains](https://asiajoly.com/shop.html?line=spring): moving water at 24 dB, five dishwasher-safe parts, thirty-second teardown, replaceable pump and filter.
+- [Feast feeders](https://asiajoly.com/shop.html?line=feast): scheduled portions from a sealed hopper with a stainless bowl insert.
+- [Still bowls and mats](https://asiajoly.com/shop.html?line=still): glazed stoneware, 316 stainless steel and food-grade silicone.
+- [Play toys](https://asiajoly.com/shop.html?line=play): a snuffle mat and a treat ball, made to be washed and honest about durability.
+- [Care](https://asiajoly.com/shop.html?category=Care): replacement filters and pumps that keep an object out of the bin.
+
+## Prices (USD)
+
+- Spring 01 Pro — $169 — https://asiajoly.com/p-spring-01-pro.html
+- Spring 01 — $129 — https://asiajoly.com/p-spring-01.html
+- Spring 02 — $99 — https://asiajoly.com/p-spring-02.html
+- Spring Mini — $79 — https://asiajoly.com/p-spring-mini.html
+- Feast 01 Pro — $229 — https://asiajoly.com/p-feast-01-pro.html
+- Feast 01 — $149 — https://asiajoly.com/p-feast-01.html
+- Feast Mini — $89 — https://asiajoly.com/p-feast-mini.html
+- Still Bowl — $45 — https://asiajoly.com/p-still-bowl.html
+- Still Mat — $29 — https://asiajoly.com/p-still-mat.html
+- Play Snuffle — $39 — https://asiajoly.com/p-play-snuffle.html
+- Play Ball — $24 — https://asiajoly.com/p-play-ball.html
+- Filter 3-pack — $19 — https://asiajoly.com/p-filter-3.html
+- Replaceable Pump — $18 — https://asiajoly.com/p-pump.html
+
+Free shipping over $120 in the United States; 30-day trial. Prices are design
+targets in a preview build.
+
+## Pages
+
+- [Home](https://asiajoly.com/): what the brand is and what it sells.
+- [Shop](https://asiajoly.com/shop.html): the full catalogue with current prices and filters.
+- [About](https://asiajoly.com/about.html): why the brand exists and how it designs.
+- [Technology](https://asiajoly.com/technology.html): materials, noise, teardown, care and the four numbers.
+- [Journal](https://asiajoly.com/journal.html): short pieces on water, feeding, materials and small apartments.
+- [FAQ](https://asiajoly.com/faq.html): twelve plain answers on fountains, feeders, cleaning and shipping.
+- [Contact](https://asiajoly.com/contact.html): hello@asiajoly.com, trade@asiajoly.com, returns@asiajoly.com.
+- [Wholesale](https://asiajoly.com/wholesale.html): trade application for shops and studios.
+
+## Policies
+
+- [Shipping](https://asiajoly.com/shipping.html): thresholds, dispatch and delivery times.
+- [Returns](https://asiajoly.com/returns.html): the 30-day trial and how to start a return.
+- [Warranty](https://asiajoly.com/warranty.html): defects, replaceable parts and regional terms.
+- [Privacy](https://asiajoly.com/privacy.html): what is collected and what is not.
+- [Terms](https://asiajoly.com/terms.html): buying, orders, products and governing law.
+
+## For agents
+
+- [Homepage in Markdown](https://asiajoly.com/index.md): a token-efficient twin of the homepage.
+- [Catalogue in Markdown](https://asiajoly.com/shop.md): every product, price and URL.
+- [MCP Server Card](https://asiajoly.com/.well-known/mcp/server-card.json): tools, resources and the endpoint.
+- [MCP endpoint](https://asiajoly.com/mcp): read-only Streamable HTTP JSON-RPC for catalogue, prices, shipping and contact.
+- [Sitemap](https://asiajoly.com/sitemap.xml): all indexable URLs with language alternates.
+
+Content signals: search and AI answers are welcome; training is not
+(`search=yes, ai-train=no`). The Markdown twins are served when a request sends
+`Accept: text/markdown`.

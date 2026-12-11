@@ -1,0 +1,198 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.asiajoly/store",
+  "version": "1.0.0",
+  "description": "Browse Asiajoly fountains, feeders, bowls and toys with current USD prices.",
+  "title": "Asiajoly Store",
+  "websiteUrl": "https://asiajoly.com/",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "asiajoly-store",
+    "title": "Asiajoly Store",
+    "version": "1.0.0"
+  },
+  "endpoint": "https://asiajoly.com/mcp",
+  "url": "https://asiajoly.com/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "/mcp",
+    "url": "https://asiajoly.com/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://asiajoly.com/mcp",
+      "supportedProtocolVersions": [
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
+    }
+  ],
+  "authentication": {
+    "required": false,
+    "schemes": []
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "instructions": "Read-only MCP server for Asiajoly, a direct-to-consumer brand selling fountains, feeders, bowls and toys for cats and dogs. Use list_products, search_products and get_product for names, descriptions and current USD prices; use get_pricing for the full price list; use get_shipping_returns for delivery, returns and warranty terms; use get_contact for support, wholesale and returns emails. Prices and specifications are design targets in a preview build and are not a binding offer. Contact: hello@asiajoly.com.",
+  "tools": [
+    {
+      "name": "list_products",
+      "title": "List products",
+      "description": "List all Asiajoly products with their line, category, current USD price and product page URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_products",
+      "title": "Search products",
+      "description": "Search the catalogue by free text and optionally by category. Returns matching products with price and URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words to search for, for example 'quiet fountain for two cats'."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional category filter.",
+            "enum": [
+              "Fountains",
+              "Feeders",
+              "Bowls",
+              "Play",
+              "Care"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_product",
+      "title": "Get product details",
+      "description": "Return the full description, price, category, line and URL for one product id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product id, as used in the page URL (for example spring-01).",
+            "enum": [
+              "spring-01-pro",
+              "spring-01",
+              "spring-02",
+              "spring-mini",
+              "feast-01-pro",
+              "feast-01",
+              "feast-mini",
+              "still-bowl",
+              "still-mat",
+              "play-snuffle",
+              "play-ball",
+              "filter-3",
+              "pump"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_pricing",
+      "title": "Get the price list",
+      "description": "Return every product with its current price in US dollars, grouped by product line.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_shipping_returns",
+      "title": "Get shipping, returns and warranty",
+      "description": "Return the shipping threshold, dispatch times, 30-day trial, returns steps and warranty position.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_contact",
+      "title": "Get contact details",
+      "description": "Return the support, wholesale and returns email addresses and the contact page URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://asiajoly.com/llms.txt",
+      "name": "llms.txt index",
+      "description": "Compact link index of products, pages and policies.",
+      "mimeType": "text/plain"
+    },
+    {
+      "uri": "https://asiajoly.com/index.md",
+      "name": "Homepage in Markdown",
+      "description": "Markdown twin of the English homepage.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://asiajoly.com/shop.md",
+      "name": "Catalogue in Markdown",
+      "description": "Every product with its current price and product page URL.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://asiajoly.com/.well-known/mcp/server-card.json",
+      "name": "MCP Server Card",
+      "description": "This server card.",
+      "mimeType": "application/json"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "choose_a_fountain",
+      "title": "Choose a fountain",
+      "description": "Compare the Spring fountains for a home and pick one.",
+      "arguments": [
+        {
+          "name": "pets",
+          "description": "Cats, dogs or both, and how many.",
+          "required": false
+        },
+        {
+          "name": "home",
+          "description": "Apartment size or constraints, such as counter space.",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
