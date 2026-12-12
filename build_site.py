@@ -185,7 +185,8 @@ def org_jsonld():
     }
     return (jsonld({"@context": "https://schema.org", **org})
             + jsonld({"@context": "https://schema.org", **website})
-            + jsonld({"@context": "https://schema.org", **item_list}))
+            + jsonld({"@context": "https://schema.org", **item_list})
+            + jsonld({"@context": "https://schema.org", **product_schema(BY_ID["spring-01"])}))
 
 
 def product_jsonld(p):
