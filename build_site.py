@@ -183,7 +183,9 @@ def org_jsonld():
             for i, p in enumerate(featured)
         ],
     }
-    return jsonld({"@context": "https://schema.org", "@graph": [org, website, item_list]})
+    return (jsonld({"@context": "https://schema.org", **org})
+            + jsonld({"@context": "https://schema.org", **website})
+            + jsonld({"@context": "https://schema.org", **item_list}))
 
 
 def product_jsonld(p):
